@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "d": "minecraft:diamond",
+    "g": "#crystalix:blocks",
+    "s": "minecraft:stick"
+  },
+  "pattern": [
+    " gd",
+    " sg",
+    "s  "
+  ],
+  "result": {
+    "count": 1,
+    "id": "crystalix:crystalix_wand"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "default_state": {
+    "shadeless": "false",
+    "transparent": "false"
+  },
+  "item": true,
+  "properties": {
+    "explosion_resistance": 0.3,
+    "hardness": 0.3,
+    "map_color": 0,
+    "requires_tool": false,
+    "sounds": "minecraft:glass"
+  },
+  "state_properties": {
+    "shadeless": {
+      "type": "boolean"
+    },
+    "transparent": {
+      "type": "boolean"
+    }
+  },
+  "template": "minecraft:glass"
+}

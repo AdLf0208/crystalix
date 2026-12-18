@@ -1,0 +1,11 @@
+# Crystalix 3.0.3 (NeoForge 1.21.1) carried to the Horizon SDK format (API 0.2).
+# Licence: LGPL-3.0-or-later (the jar's own META-INF/neoforge.mods.toml says
+# license="LGPLv3"; the upstream repository ships the LGPL-3.0 text).
+id = "crystalix"
+name = "Crystalix"
+version = "0.1.0"
+description = """Crystalix's three coloured glass blocks, its wand, four recipes, three loot tables, tags, advancements and six languages carried to Minecraft 26.3 as data. The wand's property-cycling behaviour and the client screens are not ported (see notes.md)."""
+authors = ["Satherov"]
+api = "0.2"
+side = "both"
+capabilities = ["registries"]
