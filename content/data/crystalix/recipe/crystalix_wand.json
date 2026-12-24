@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "d": "minecraft:diamond",
+    "d": "#c:gems/diamond",
     "g": "#crystalix:blocks",
     "s": "minecraft:stick"
   },

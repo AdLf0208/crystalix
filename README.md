@@ -8,17 +8,37 @@ A Minecraft 26.3 data carry of **Crystalix 3.0.3** by Satherov
 - three glass blocks — `crystalix:crystalix_glass`,
   `crystalix:bordered_crystalix_glass`, `crystalix:clear_crystalix_glass` —
   with their blockstates, vanilla-format models, textures, six languages and
-  the two model-selecting state properties (`shadeless`, `transparent`);
-- the `crystalix:crystalix_wand` item;
-- all four shaped recipes, three block loot tables, the block/item tags and
-  the four recipe advancements.
+  the two model-selecting state properties (`shadeless`, `transparent`); all
+  four `shadeless x transparent` variants of each block are proved in game
+  (`notes.md`), and so is the item -> block -> drop path: each block item
+  places its block from the hotbar and the broken block drops itself. All six
+  carried languages are proved in game through `options-set lang`: each
+  language's own item name resolves (with the en_us fallback where a language
+  file has no key), and en_us restores;
+- the `crystalix:crystalix_wand` item, and the 26.3 client item
+  definitions (`assets/crystalix/items/`) for all four items, so each draws
+  its carried model instead of the missing (magenta) one - proved in game by
+  a magenta-pixel differential on a summoned item entity;
+- all four shaped recipes, three block loot tables, the block/item tags
+  (including vanilla's `minecraft:mineable/pickaxe`, which the jar extends with
+  `#crystalix:blocks`; proved in game both as id membership and as the
+  state-qualified predicate `#crystalix:blocks[shadeless=true,transparent=true]`)
+  and the four recipe advancements (proved in game: each grants by id, an
+  unknown id is refused, a second grant answers "already have it", the
+  `has_glass`/`has_diamond`/`has_the_recipe` criteria trigger from glass, a
+  diamond and a recipe unlock, and every reward recipe is proved already
+  known once its advancement completes).
 
-**Pin rewrite:** this pin's recipe loader refuses every `c:` tag the jar uses
-(`recipes: invalid ingredient (unresolved tag or malformed input)`), so each
-`c:` ingredient is rewritten to the exact vanilla item the pack's tag denotes
-(`c:gems/amethyst` → `minecraft:amethyst_shard`, and so on). This also removes
-the jar's self-referential `c:glass_blocks` bootstrap. Evidence and the full
-mapping are in `notes.md` and `ports/_shared/evidence/crystalix/recipe-tag-gate.log`.
+## Recipe tags
+
+The jar's recipes name `c:` tags (`c:gems/amethyst`, `c:gems/diamond`,
+`c:gems/quartz`, `c:ingots/iron`, `c:glass_blocks`). The port keeps them as
+tags in 26.3's bare-string ingredient form (`"#c:glass_blocks"`) and declares
+the tags the jar does not ship (the jar has only `c:glass_blocks`, which names
+`#crystalix:blocks`; `minecraft:glass` is added to it to break the bootstrap).
+A recipe therefore accepts every member of a tag, including other mods'
+additions, not only one vanilla item. `notes.md` records the dialect rewrite
+and the in-game proof.
 
 ## What this port does not implement
 

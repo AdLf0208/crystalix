@@ -4,16 +4,29 @@
 The jar is the authority; nothing is invented from the mod's name. The three
 glass blocks and the wand are declared here with the pin's content schema
 (`data/<id>/horizon/block|item/*.json`), and the jar's own assets, recipes,
-loot tables, tags, advancements and lang are copied byte-for-byte.
+loot tables, tags, advancements and lang are copied byte-for-byte, with the
+26.3 dialect rewrites 26.3's loaders require.
 
-Two recorded rewrites (see notes.md, "Upstream defects fixed"):
+Recorded rewrites and declarations (see notes.md):
+  * recipe ingredients are written as 26.3's bare strings
+    (`"minecraft:stick"` for an item, `"#c:glass_blocks"` for a tag): the
+    jar's 1.21.1 object form ({"item":…}/{"tag":…}) is refused by the loader.
+    The jar's tag names are kept, so every member of a `c:` tag works.
   * `c:glass_blocks` shipped by the jar contains only `#crystalix:blocks`, so
     the glass recipe cannot bootstrap. `minecraft:glass` is added to both the
     block and item tag, which is what the pack's other tag contributors supply.
   * the four `c:` ingredient tags the recipes name (`c:gems/amethyst`,
     `c:ingots/iron`, `c:gems/quartz`, `c:gems/diamond`) are not in the jar and
     not in the prepared 26.3 resources, so they are declared here naming the
-    vanilla item each modpack tag resolves to.
+    vanilla item each modpack tag resolves to (other mods' tag files merge
+    with these; a tag member of any mod then matches the recipe).
+  * a recipe advancement's `recipe_unlocked` criterion writes its recipe as
+    `conditions.recipe` in the jar's 1.21.1 dialect; 26.3 reads
+    `conditions.recipes`, so the key is renamed (un-rewritten the criterion
+    can never pass).
+  * 26.3's client item definitions are `assets/<id>/items/<name>.json`
+    (1.21.4 split them from `models/item/`); the jar ships only the model, so
+    one definition per carried item model is declared, pointing at it.
 
 `--check` re-derives every file and compares bytes without writing.
 
@@ -58,24 +71,11 @@ BLOCK_DECL = {
 }
 ITEM_DECL = {"template": "minecraft:stick", "max_stack_size": 1}
 
-# Pin gate (0a875da): the game's recipe loader logs
-#   recipes: invalid ingredient (unresolved tag or malformed input): {"tag":"c:glass_blocks"}
-# for every `c:` tag the jar's recipes name; the `c` namespace is not admitted at
-# this pin (see ARCHITECTURE.md §8's `#c:plates/plastic`/`#c:naphtha` gap). The
-# closest supported API is an explicit item, and each tag here denotes exactly
-# this vanilla item in the pack. The rewrite is recorded in notes.md and the
-# un-rewritten jar's failure is kept in evidence/crystalix/recipe-tag-gate.log.
-C_TAG_ITEM = {
-    "c:gems/amethyst": "minecraft:amethyst_shard",
-    "c:gems/diamond": "minecraft:diamond",
-    "c:gems/quartz": "minecraft:quartz",
-    "c:ingots/iron": "minecraft:iron_ingot",
-    "c:glass_blocks": "minecraft:glass",
-}
-# The jar's standalone `c:glass_blocks` tag contains only `#crystalix:blocks`,
-# which makes the glass recipe self-referential. With the tags rewritten above
-# that circularity is gone; these declarations are carried for reference and to
-# document the intended membership, but the pin cannot resolve the `c` namespace.
+# The jar's `c:` tags, declared so the tag-based recipes resolve. Each names the
+# vanilla item the ATM10 pack's tag denotes; other mods' tag files merge with
+# these at load, so their members match too. The jar's standalone
+# `c:glass_blocks` contains only `#crystalix:blocks`, which makes the glass
+# recipe self-referential; minecraft:glass breaks that bootstrap.
 FIX_TAGS: dict[str, dict] = {
     "data/c/tags/block/glass_blocks.json": {
         "values": ["minecraft:glass", "#crystalix:blocks"]
@@ -97,8 +97,15 @@ def rendered() -> dict[str, bytes]:
         # Every jar-owned asset and data file, exactly as shipped. The Fusion
         # override resource-pack folder is deliberately excluded: Fusion is an
         # optional integration, and the base models are plain vanilla JSON.
+        # Additions to vanilla's own tags (`data/minecraft/tags/…`) are carried
+        # too: a content mod may write the `minecraft` namespace for tags, and
+        # `mineable/pickaxe` (values `#crystalix:blocks`) is the jar's only one.
         for name in sorted(names):
-            if not (name.startswith(f"assets/{ID}/") or name.startswith(f"data/{ID}/")):
+            if not (
+                name.startswith(f"assets/{ID}/")
+                or name.startswith(f"data/{ID}/")
+                or name.startswith("data/minecraft/tags/")
+            ):
                 continue
             if name.endswith("/"):
                 continue
@@ -127,21 +134,52 @@ def rendered() -> dict[str, bytes]:
                 # `"minecraft:glass"` for an item, `"#crystalix:blocks"` for a
                 # tag. The jar's 1.21.1 object form (`{"item":…}`/`{"tag":…}`)
                 # is refused as "invalid ingredient (unresolved tag or
-                # malformed input)" by the pin's loader.
+                # malformed input)" by the pin's loader. The tag is kept as a
+                # tag: any member of c:glass_blocks etc. matches, not only one
+                # hard-coded vanilla item.
                 for symbol, ingredient in doc.get("key", {}).items():
                     if not isinstance(ingredient, dict):
                         continue
                     tag = ingredient.get("tag")
-                    if tag in C_TAG_ITEM:
-                        doc["key"][symbol] = C_TAG_ITEM[tag]
-                    elif tag:
+                    if tag:
                         doc["key"][symbol] = f"#{tag}"
                     elif "item" in ingredient:
                         doc["key"][symbol] = ingredient["item"]
                 data = (json.dumps(doc, indent=2) + "\n").encode()
+            if name.startswith(f"data/{ID}/advancement/") and name.endswith(".json"):
+                doc = json.loads(data)
+                # 26.3's recipe_unlocked criterion reads `conditions.recipes`
+                # (a string) - horizon-client tests `c["recipes"]` when a
+                # recipe is unlocked. The jar's 1.21.1 dialect writes
+                # `conditions.recipe`, so un-rewritten the criterion can never
+                # pass (the advancement only completes through its OR-ed
+                # has_glass/has_diamond half). Measured in game: has_the_recipe
+                # stayed 0 while its recipe was unlocked.
+                for criterion in doc.get("criteria", {}).values():
+                    cond = criterion.get("conditions")
+                    if isinstance(cond, dict) and "recipe" in cond:
+                        cond["recipes"] = cond.pop("recipe")
+                data = (json.dumps(doc, indent=2) + "\n").encode()
             out[name] = data
         for name, doc in FIX_TAGS.items():
             out[name] = (json.dumps(doc, indent=2) + "\n").encode()
+        # 26.3 reads client item definitions from assets/<id>/items/<name>.json
+        # (1.21.4 split them from models/item/). The jar is 1.21.1 and ships
+        # only models/item/, so every carried item model gets its definition
+        # pointing at it. Without one the item draws the missing (magenta)
+        # model in the hotbar, in hand and as a dropped entity.
+        model_prefix = f"assets/{ID}/models/item/"
+        for name in sorted(names):
+            if not (name.startswith(model_prefix) and name.endswith(".json")):
+                continue
+            item = name[len(model_prefix):-len(".json")]
+            out[f"assets/{ID}/items/{item}.json"] = (
+                json.dumps(
+                    {"model": {"type": "minecraft:model", "model": f"{ID}:item/{item}"}},
+                    indent=2,
+                )
+                + "\n"
+            ).encode()
         for block in BLOCKS:
             p = f"data/{ID}/horizon/block/{block}.json"
             out[p] = (json.dumps(BLOCK_DECL, indent=2, sort_keys=True) + "\n").encode()

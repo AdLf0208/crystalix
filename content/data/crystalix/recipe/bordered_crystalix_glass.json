@@ -2,8 +2,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "a": "minecraft:iron_ingot",
-    "g": "minecraft:glass"
+    "a": "#c:ingots/iron",
+    "g": "#c:glass_blocks"
   },
   "pattern": [
     "gag",

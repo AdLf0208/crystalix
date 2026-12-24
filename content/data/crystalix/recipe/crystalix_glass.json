@@ -2,8 +2,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "a": "minecraft:amethyst_shard",
-    "g": "minecraft:glass"
+    "a": "#c:gems/amethyst",
+    "g": "#c:glass_blocks"
   },
   "pattern": [
     "gag",

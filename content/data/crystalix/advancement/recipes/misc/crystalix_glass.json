@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "crystalix:crystalix_glass"
+        "recipes": "crystalix:crystalix_glass"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

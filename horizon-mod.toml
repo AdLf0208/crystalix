@@ -3,9 +3,20 @@
 # license="LGPLv3"; the upstream repository ships the LGPL-3.0 text).
 id = "crystalix"
 name = "Crystalix"
-version = "0.1.0"
+version = "0.2.3"
 description = """Crystalix's three coloured glass blocks, its wand, four recipes, three loot tables, tags, advancements and six languages carried to Minecraft 26.3 as data. The wand's property-cycling behaviour and the client screens are not ported (see notes.md)."""
 authors = ["Satherov"]
 api = "0.2"
 side = "both"
 capabilities = ["registries"]
+# Port record only — NOT shipped. The delivered package is built from
+# content/, whose horizon-mod.toml deliberately has no [native] section:
+# this is a content-only .hmod (registry kind = "mod"), and a [native]
+# section in the shipped manifest would make fetch reject it as a native
+# package. The section below records the campaign pin this package was
+# built, checked and proven at (ee172b7); do not build a package from this
+# root manifest.
+[native]
+game = "26.4.1"
+horizon = "ee172b7b26ebc080a62d0914363e5e3c4de68c84"
+mixins = "4b21053b491513f3991272cca1898e39889de06c"

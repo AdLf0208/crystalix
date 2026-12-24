@@ -2,8 +2,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "a": "minecraft:quartz",
-    "g": "minecraft:glass"
+    "a": "#c:gems/quartz",
+    "g": "#c:glass_blocks"
   },
   "pattern": [
     "gag",
